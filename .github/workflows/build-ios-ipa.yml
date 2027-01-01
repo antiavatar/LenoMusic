@@ -1,0 +1,46 @@
+name: Build iOS IPA
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-ios-ipa.yml'
+      - 'ios/**'
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build unsigned arm64 iOS app and package IPA
+        run: |
+          set -euo pipefail
+          cd ios
+          mkdir -p build
+          xcodebuild \
+            -project LenoMusic.xcodeproj \
+            -target LenoMusic \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            build
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/LenoMusic.app"
+          test -d "$APP_PATH"
+          file "$APP_PATH/LenoMusic"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          rm -rf build/ipa/Payload/LenoMusic.app/_CodeSignature
+          (cd build/ipa && zip -qry ../LenoMusic.ipa Payload)
+          ls -lh build/LenoMusic.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LenoMusic-ipa
+          path: ios/build/LenoMusic.ipa
+          if-no-files-found: error
