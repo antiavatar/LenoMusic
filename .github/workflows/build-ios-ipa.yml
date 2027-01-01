@@ -23,13 +23,12 @@ jobs:
             -target LenoMusic \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO \
+                      CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             AD_HOC_CODE_SIGNING_ALLOWED=NO \
             build
-          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/LenoMusic.app"
+          APP_PATH="build/Release-iphoneos/LenoMusic.app"
           test -d "$APP_PATH"
           file "$APP_PATH/LenoMusic"
           mkdir -p build/ipa/Payload
